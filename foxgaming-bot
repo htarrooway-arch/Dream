@@ -1,0 +1,100 @@
+import logging
+from telegram import Update, InlineKeyboardMarkup, InlineKeyboardButton
+from telegram.ext import Application, CommandHandler, CallbackQueryHandler, ContextTypes
+
+# ==========================
+# CONFIG (Environment Variables on Railway)
+# ==========================
+import os
+BOT_TOKEN = os.getenv("BOT_TOKEN")  # BotFather token
+GROUP_ID = os.getenv("GROUP_ID")    # Group or Channel ID
+PAYMENT_NUMBER = os.getenv("PAYMENT_NUMBER")  # KPay/Wave number
+
+# ==========================
+# PRICE LIST
+# ==========================
+PRICE_LIST = {
+    "weekly pass": "6000ks",
+    "twilight pass": "32500ks",
+    "11": "800ks",
+    "55": "4000ks",
+    "86": "5150ks",
+    "172": "9800ks",
+    "257": "14500ks",
+    "344": "19600ks",
+    "429": "24300ks",
+    "514": "29000ks",
+    "600": "34150ks",
+    "706": "39250ks",
+    "878": "49050ks",
+    "964": "54200ks",
+    "1050": "58850ks",
+    "2195": "118950ks",
+    "3688": "198500ks",
+    "5532": "299800ks",
+    "9288": "497900ks",
+}
+
+DOUBLE_DIA = {
+    "Dia 50 + အပို50": "3250ks",
+    "Dia 150 + အပို150": "9150ks",
+    "Dia 250 + အပို250": "15000ks",
+    "Dia 500 + အပို500": "30350ks",
+}
+
+# ==========================
+# LOGGING
+# ==========================
+logging.basicConfig(
+    format="%(asctime)s - %(name)s - %(levelname)s - %(message)s", level=logging.INFO
+)
+logger = logging.getLogger(__name__)
+
+# ==========================
+# START COMMAND
+# ==========================
+async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    keyboard = [
+        [InlineKeyboardButton("💎 Normal Price List", callback_data="normal")],
+        [InlineKeyboardButton("💎 Double Dia", callback_data="double")],
+        [InlineKeyboardButton("📲 Payment Info", callback_data="payment")],
+    ]
+    reply_markup = InlineKeyboardMarkup(keyboard)
+    await update.message.reply_text("👋 Welcome to Fox Gaming Diamond Shop\nရွေးချယ်ပါ👇", reply_markup=reply_markup)
+
+# ==========================
+# CALLBACK HANDLER
+# ==========================
+async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    query = update.callback_query
+    await query.answer()
+
+    if query.data == "normal":
+        text = "💎 *Diamond Price List*\n\n"
+        for item, price in PRICE_LIST.items():
+            text += f"{item} ➡ {price}\n"
+        await query.edit_message_text(text=text, parse_mode="Markdown")
+
+    elif query.data == "double":
+        text = "✨ *Double Dia Packages*\n\n"
+        for item, price in DOUBLE_DIA.items():
+            text += f"{item} ➡ {price}\n"
+        await query.edit_message_text(text=text, parse_mode="Markdown")
+
+    elif query.data == "payment":
+        text = f"📲 *Payment Info*\n\nKPay / Wave ➡ `{PAYMENT_NUMBER}`\n\nငွေချေလို့ပြီးရင် screenshot ပေးပါ။"
+        await query.edit_message_text(text=text, parse_mode="Markdown")
+
+# ==========================
+# MAIN
+# ==========================
+def main():
+    app = Application.builder().token(BOT_TOKEN).build()
+
+    app.add_handler(CommandHandler("start", start))
+    app.add_handler(CallbackQueryHandler(button_handler))
+
+    app.run_polling()
+
+if __name__ == "__main__":
+    main()
